@@ -1,0 +1,102 @@
+﻿using System;
+using System.Linq;
+
+namespace Loggy
+{
+ 
+    public static class Loggy
+    {
+        //private static AppInsight _tracker { get;}
+
+        private static AppInsight _logger => _lazyLogger.Value;
+        private static readonly Lazy<AppInsight> _lazyLogger = new Lazy<AppInsight>(() => new AppInsight());
+
+        //static Loggy()
+        //{
+        //    _tracker = new AppInsight();
+        //}
+        
+
+        public static void SetIdentity(string id, string fullName = default(string), string email = default(string)) => _logger.SetIdentity(id, fullName, email);
+        public static void SetKey(string instrumentationKey, string userAgent) => _logger.SetKey(instrumentationKey, userAgent);
+        public static void Push() => _logger.Flush();
+        
+
+        private static void Log(string path, Exception exception, LogLevel level, bool save = false)
+        {
+            _logger.Track(exception, path, level);
+            if (save)
+                _logger.Flush();
+        }
+
+        private static void Log(string path, string exception, LogLevel level, bool save = false)
+        {
+            _logger.Track(exception, path, level);
+            if (save)
+                _logger.Flush();
+        }
+
+        private static void Log(Exception exception, LogLevel level, bool save, params (string key, string value)[] properties)
+        {
+            _logger.Track(exception, level, properties);
+            if (save)
+                _logger.Flush();
+        }
+
+        private static void Log(string exception, LogLevel level, bool save, params (string key, string value)[] properties)
+        {
+            _logger.Track(exception, level, properties);
+            if (save)
+                _logger.Flush();
+        }
+
+
+        public static void Log(this Exception exception, params (string key, string value)[] properties) => Log(exception, LogLevel.None, false, properties);
+            
+        internal static void Log<T>(this T type, string message) => Log(typeof(T).FullName, message, LogLevel.None);
+
+        internal static void Log<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message(), LogLevel.None);
+
+        internal static void Log<T>(this T type, Exception exception) => Log(typeof(T).FullName, exception, LogLevel.None);
+
+
+        internal static void Debug<T>(this T type, string message) => Log(typeof(T).FullName, message, LogLevel.Debug);
+
+        internal static void Debug<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message(), LogLevel.Debug);
+
+            
+        public static void Info<T>(this T type, string message, params (string key, string value)[] properties)
+        {
+            var props = properties.ToList();
+            props.Add((@"source", typeof(T).FullName));
+            Log(message, LogLevel.Info, false, props.ToArray());
+        }
+
+
+        internal static void Info<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message(), LogLevel.Info);
+
+
+        internal static void Warn<T>(this T type, string message, params object[] formatting) => Log(typeof(T).FullName, message, LogLevel.Warning);
+
+        internal static void Warn<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message(), LogLevel.Warning);
+
+
+        internal static void Error<T>(this T type, string message) => Log(typeof(T).FullName, message, LogLevel.Error);
+
+        internal static void Error<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message(), LogLevel.Error);
+
+        internal static void Error<T>(this T type, Func<string> message, Exception exception) => Log(typeof(T).FullName, message(), LogLevel.Error);
+
+        internal static void Error<T>(this T type, Exception exception) => Log(typeof(T).FullName, exception, LogLevel.Error);
+
+
+        public static void Fatal(this Exception exception) => Log(typeof(Exception).FullName, exception, LogLevel.Fatal, true);
+
+        internal static void Fatal<T>(this T type, string message) => Log(typeof(T).FullName, message, LogLevel.Fatal, true);
+
+        internal static void Fatal<T>(this T type, Exception exception) => Log(typeof(T).FullName, exception, LogLevel.Fatal, true);
+
+        internal static void Fatal<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message(), LogLevel.Fatal, true);
+        
+    }
+}
