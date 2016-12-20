@@ -8,7 +8,7 @@ using Microsoft.ApplicationInsights.DataContracts;
 
 namespace Loggy
 {
-    internal class AppInsight : ILoggy
+    internal class InsightLogger : ILoggy
     {
         private readonly TelemetryClient _telemetryClient;
         private string _sessionKey;
@@ -20,7 +20,7 @@ namespace Loggy
         private string _model;
 
 
-        internal AppInsight()
+        internal InsightLogger()
         {
             _telemetryClient = new TelemetryClient();
             GatherDetails();
@@ -64,6 +64,8 @@ namespace Loggy
             var metrics = new Dictionary<string, double> {{ "Non-fatal Exception", 1 }, { level.ToString(), 1 } };
             var properties = new Dictionary<string, string> {{ nameof(LogLevel),  level.ToString()} };
             _telemetryClient.TrackException(exception, properties, metrics);
+
+            Flush();
         }
 
         public void Track(Exception exception, string path, LogLevel level)
@@ -71,6 +73,8 @@ namespace Loggy
             var metrics = new Dictionary<string, double> { { "Non-fatal Exception", 1 }, { level.ToString(), 1 } };
             var properties = new Dictionary<string, string> { { "path", path }, { nameof(LogLevel), level.ToString() } };
             _telemetryClient.TrackException(exception, properties, metrics);
+
+            Flush();
         }
 
         public void Track(string exception, string path, LogLevel level)
@@ -78,6 +82,8 @@ namespace Loggy
             var metrics = new Dictionary<string, double> { { "Non-fatal Exception", 1 }, { level.ToString(), 1} };
             var properties = new Dictionary<string, string> { { "path", path }, { nameof(LogLevel), level.ToString() } };
             _telemetryClient.TrackException(new Exception(exception), properties, metrics);
+
+            Flush();
         }
 
         public void Track(string exception, LogLevel level, params (string key, string value)[] properties)
@@ -88,6 +94,8 @@ namespace Loggy
             properties?.ToList().ForEach(p => props.Add(p.Item1, p.Item1));
 
             _telemetryClient.TrackException(new Exception(exception), props, metrics);
+
+            Flush();
         }
 
         public void Track(Exception exception, LogLevel level, params (string key, string value)[] properties)
@@ -97,11 +105,13 @@ namespace Loggy
 
             properties?.ToList().ForEach(p => props.Add(p.Item1, p.Item1));
             _telemetryClient.TrackException(exception, props, metrics);
+
+            Flush();
         }
 
         public void Flush() => _telemetryClient.Flush();
 
-        ~AppInsight()
+        ~InsightLogger()
         {
             Flush();
         }

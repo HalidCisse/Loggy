@@ -8,8 +8,8 @@ namespace Loggy
     {
         //private static AppInsight _tracker { get;}
 
-        private static AppInsight _logger => _lazyLogger.Value;
-        private static readonly Lazy<AppInsight> _lazyLogger = new Lazy<AppInsight>(() => new AppInsight());
+        private static InsightLogger _logger => _lazyLogger.Value;
+        private static readonly Lazy<InsightLogger> _lazyLogger = new Lazy<InsightLogger>(() => new InsightLogger());
 
         //static Loggy()
         //{

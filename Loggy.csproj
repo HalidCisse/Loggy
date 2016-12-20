@@ -73,7 +73,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="AppInsight.cs" />
+    <Compile Include="InsightLogger.cs" />
     <Compile Include="ILoggy.cs" />
     <Compile Include="FileLogger.cs" />
     <Compile Include="LogLevel.cs" />
