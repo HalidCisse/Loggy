@@ -71,7 +71,7 @@ namespace Loggy
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine(e);
+                    System.Diagnostics.Debug.WriteLine(e);
                 }
             }
         }
@@ -82,11 +82,11 @@ namespace Loggy
             {
                 try
                 {
-                    SaveLog(Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), ".io"), "Debug.txt"));
+                    SaveLog(Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "_io"), "Debug.txt"));
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine(e);
+                    System.Diagnostics.Debug.WriteLine(e);
                 }
             });
         }

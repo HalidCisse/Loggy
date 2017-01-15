@@ -37,7 +37,7 @@ namespace Loggy
         {   
             _telemetryClient.Context.User.AccountId           = email;
             _telemetryClient.Context.User.AuthenticatedUserId = id;
-            _telemetryClient.Context.Properties["Full Name"]= fullName;
+            _telemetryClient.Context.Properties["Full Name"]  = fullName;
         }
 
         public void TrackEvent(string eventName, params (string propertyName, string value)[] properties)
@@ -148,9 +148,9 @@ namespace Loggy
                 }
             }
             // ReSharper disable once UnusedVariable
-            catch (Exception)
+            catch (Exception exception)
             {
-                //ignore
+                System.Diagnostics.Debug.WriteLine(exception);
             }
         }
 
