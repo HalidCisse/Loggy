@@ -4,19 +4,20 @@ using System.Linq;
 namespace Loggy
 {
  
-    public static class Loggy
+    public static partial class Loggy
     {
-        //private static AppInsight _tracker { get;}
 
-        private static InsightLogger _logger => _lazyLogger.Value;
-        private static readonly Lazy<InsightLogger> _lazyLogger = new Lazy<InsightLogger>(() => new InsightLogger());
-
-        //static Loggy()
-        //{
-        //    _tracker = new AppInsight();
-        //}
+        private static ILoggy _logger => _lazyLogger.Value;
+        private static readonly Lazy<ILoggy> _lazyLogger = new Lazy<ILoggy>(() =>
+        {
+#if DEBUG
+            return new FsLogger();
+#endif
+#pragma warning disable 162
+            return new InsightLogger();
+#pragma warning restore 162
+        });
         
-
         public static void SetIdentity(string id, string fullName = default(string), string email = default(string)) => _logger.SetIdentity(id, fullName, email);
         public static void SetKey(string instrumentationKey, string userAgent) => _logger.SetKey(instrumentationKey, userAgent);
         public static void Push() => _logger.Flush();
@@ -29,9 +30,9 @@ namespace Loggy
                 _logger.Flush();
         }
 
-        private static void Log(string path, string exception, LogLevel level, bool save = false)
+        private static void Log(string path, string message, LogLevel level, bool save = false)
         {
-            _logger.Track(exception, path, level);
+            _logger.Track(message, path, level, default((string key, string value)[]));
             if (save)
                 _logger.Flush();
         }
@@ -43,9 +44,9 @@ namespace Loggy
                 _logger.Flush();
         }
 
-        private static void Log(string exception, LogLevel level, bool save, params (string key, string value)[] properties)
+        private static void Log(string message, LogLevel level, bool save, params (string key, string value)[] properties)
         {
-            _logger.Track(exception, level, properties);
+            _logger.Track(message, LogLevel.Info.ToString(), level, properties);
             if (save)
                 _logger.Flush();
         }
@@ -53,9 +54,9 @@ namespace Loggy
 
         public static void Log(this Exception exception, params (string key, string value)[] properties) => Log(exception, LogLevel.None, false, properties);
             
-        internal static void Log<T>(this T type, string message) => Log(typeof(T).FullName, message, LogLevel.None);
+        internal static void Log<T>(this T type, string message) => Log(typeof(T).FullName, message, LogLevel.Info);
 
-        internal static void Log<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message(), LogLevel.None);
+        internal static void Log<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message());
 
         internal static void Log<T>(this T type, Exception exception) => Log(typeof(T).FullName, exception, LogLevel.None);
 

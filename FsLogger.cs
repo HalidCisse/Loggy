@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Loggy
 {
-    internal class FileLogger: ILoggy
+    internal class FsLogger: ILoggy
     {
         public delegate void MessageAddedEventHandler(string message);
         
@@ -16,44 +16,49 @@ namespace Loggy
         private readonly StringBuilder _sbMessages = new StringBuilder(4096);
         private int _lastSaveIndex;
         
-        protected void OnMessageAdded(string message)
+        protected void OnMessageAdded(string message) => MessageAdded?.Invoke(message);
+
+        public void SetIdentity(string id, string fullName = null, string email = null)
+        {}
+
+        public void SetKey(string instrumentationKey, string userAgent = null)
+        {}
+
+        public void Track(Exception exception, string path, LogLevel level)
         {
-            MessageAdded?.Invoke(message);
+            Track(exception, level);
         }
-        
-        public void WriteLine(string message = default(string))
+
+        public void Track(Exception exception, LogLevel level)
+        {
+            Track(exception, level, default((string key, string value)[]));
+        }
+
+        public void Track(string exception, string path, LogLevel level, params (string key, string value)[] properties)
         {
             lock (_loggerLock)
             {
-                if (!string.IsNullOrEmpty(message))
-                    message = $@"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} - {message}";
+                if (!string.IsNullOrEmpty(exception))
+                    exception = $@"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff} - {exception}";
 
-                _sbMessages.AppendLine(message);
-                if (message == null) return;
-                Debug.WriteLine(message);
-                OnMessageAdded(message);
+                _sbMessages.AppendLine(exception);
+                if (exception == null) return;
+                Debug.WriteLine(exception);
+                OnMessageAdded(exception);
+
+                SaveLog();
             }
         }
-        
-        public void WriteLine(string format, params object[] args)
-        {
-            WriteLine(string.Format(format, args));
-        }
-        
-        public void WriteException(string exception, string message = "Exception")
-        {
-            WriteLine(@"{0}:{1}{2}", message, Environment.NewLine, exception);
-        }
-        
-        public void WriteException(Exception exception, string message = "Exception")
+
+        public void Track(Exception exception, LogLevel level, params (string key, string value)[] properties)
         {
             while (exception != null)
             {
-                WriteException(exception.ToString(), message);
+                Track(exception.ToString(), string.Empty, level, default((string key, string value)[]));
                 exception = exception.InnerException;
             }
         }
-        
+
         public void SaveLog(string filepath)
         {
             lock (_loggerLock)
@@ -71,7 +76,7 @@ namespace Loggy
                 }
                 catch (Exception e)
                 {
-                    System.Diagnostics.Debug.WriteLine(e);
+                    Debug.WriteLine(e);
                 }
             }
         }
@@ -82,19 +87,21 @@ namespace Loggy
             {
                 try
                 {
-                    SaveLog(Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "_io"), "Debug.txt"));
+                    SaveLog(Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), ".io"), "Debug.txt"));
                 }
                 catch (Exception e)
                 {
-                    System.Diagnostics.Debug.WriteLine(e);
+                    Debug.WriteLine(e);
                 }
             });
         }
         
-        public void Clear()
+        public void Flush()
         {
             lock (_loggerLock)
             {
+                SaveLog();
+
                 _sbMessages.Length = 0;
                 _lastSaveIndex = 0;
             }
@@ -127,46 +134,11 @@ namespace Loggy
             }
         }
 
-        ~FileLogger()
+        ~FsLogger()
         {
             SaveLog();
         }
 
-
-
-
-
-
-
-        public void Flush()
-        {
-            throw new NotImplementedException();
-        }
-
-        public void SetIdentity(string id, string fullName = null, string email = null)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void SetKey(string instrumentationKey, string userAgent = null)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Track(Exception exception, LogLevel level)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Track(string exception, string path, LogLevel level)
-        {
-            throw new NotImplementedException();
-        }
-
-        public void Track(Exception exception, string path, LogLevel level)
-        {
-            throw new NotImplementedException();
-        }
         
     }
 }

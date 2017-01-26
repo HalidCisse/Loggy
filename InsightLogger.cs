@@ -77,10 +77,10 @@ namespace Loggy
             Flush();
         }
 
-        public void Track(string exception, string path, LogLevel level)
+        public void Track(string exception, string path, LogLevel level, params (string key, string value)[] properties1)
         {
-            var metrics = new Dictionary<string, double> { { "Non-fatal Exception", 1 }, { level.ToString(), 1} };
-            var properties = new Dictionary<string, string> { { "path", path }, { nameof(LogLevel), level.ToString() } };
+            var metrics = new Dictionary<string, double> { { "Non-fatal Exception", 1 }, { LogLevel.Info.ToString(), 1} };
+            var properties = new Dictionary<string, string> { { "path", path }, { nameof(LogLevel), LogLevel.Info.ToString() } };
             _telemetryClient.TrackException(new Exception(exception), properties, metrics);
 
             Flush();
