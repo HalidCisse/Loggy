@@ -42,26 +42,7 @@ namespace Loggy
         public static UxException NotFound(Type obj) => new UxException(obj.Name + " Not Found") {StatusCode = HttpStatusCode.NotFound};
     }
 
-    public class LicenceException : UxException
-    {
-        public Type Type { get; set; }
-        public int Limit { get; set; }
-
-        public LicenceException() { }
-
-        public LicenceException(Type type, int typeLimit) : base(type.ToString())
-        {
-            Type       = type;
-            Limit      = typeLimit;
-            StatusCode = HttpStatusCode.PaymentRequired;
-        }
-
-        public LicenceException(string message) : base(message)
-        {
-        }
-
-        public LicenceException(string message, Exception inner) : base(message, inner) { }
-    }
+    
 
  
 }

@@ -25,6 +25,29 @@ namespace Loggy
             }
         }
 
+        public static void Do(Action task, Action OnSucess = null, Action<Operation> OnFailure = null, Action<Operation> OnTimeout = null, int timeout = defaultTimeout)
+        {
+            try
+            {
+                using (var cancelation = new CancellationTokenSource())
+                {
+                    cancelation.CancelAfter(timeout * 1000);
+                    task();
+                    OnSucess?.Invoke();
+                }
+            }
+            catch (TimeoutException timeoutException)
+            {
+                timeoutException.Log();
+                OnTimeout?.Invoke(Operation.Failed(timeoutException));
+            }
+            catch (Exception exception)
+            {
+                exception.Log();
+                OnFailure?.Invoke(Operation.Failed(exception));
+            }
+        }
+
         public static T Do<T>(Func<T> task, int timeout = defaultTimeout) 
         {
             try
@@ -48,6 +71,21 @@ namespace Loggy
             try
             {
                 var result = await task;
+                return result;
+            }
+            catch (Exception exception)
+            {
+                exception.Log();
+                throw;
+            }
+        }
+
+
+        public static T Do<T>(Func<T> task)
+        {
+            try
+            {
+                var result = task();
                 return result;
             }
             catch (Exception exception)

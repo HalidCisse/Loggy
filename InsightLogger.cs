@@ -10,20 +10,9 @@ namespace Loggy
 {
     internal class InsightLogger : ILoggy
     {
-        private readonly TelemetryClient _telemetryClient;
-        private string _sessionKey;
-        private string _userName;
-        private string _osName;
-        private string _version;
-        private string _application;
-        private string _manufacturer;
-        private string _model;
-
-
         internal InsightLogger()
         {
             _telemetryClient = new TelemetryClient();
-            GatherDetails();
             SetupTelemetry();
         }
 
@@ -43,14 +32,14 @@ namespace Loggy
         public void TrackEvent(string eventName, params (string propertyName, string value)[] properties)
         {
             var eventTelemetry = new EventTelemetry(eventName);
-            properties?.ToList().ForEach(p=> eventTelemetry.Properties.Add(p.Item1, p.Item1));            
+            properties?.ToList().ForEach(p=> eventTelemetry.Properties.Add(p.propertyName, p.value));            
             _telemetryClient.TrackEvent(eventTelemetry);
         }
 
         public void TrackMetric(string metricName, double value, params (string propertyName, string value)[] properties)
         {
             var eventTelemetry = new MetricTelemetry(metricName, value);
-            properties?.ToList().ForEach(p => eventTelemetry.Properties.Add(p.Item1, p.Item1));
+            properties?.ToList().ForEach(p => eventTelemetry.Properties.Add(p.propertyName, p.value));
             _telemetryClient.TrackMetric(eventTelemetry);
         }
 
@@ -91,7 +80,7 @@ namespace Loggy
             var metrics = new Dictionary<string, double> { { "Non-fatal Exception", 1 }, { level.ToString(), 1 } };
             var props   = new Dictionary<string, string> { { nameof(LogLevel), level.ToString() } };
 
-            properties?.ToList().ForEach(p => props.Add(p.Item1, p.Item1));
+            properties?.ToList().ForEach(p => props.Add(p.key, p.value));
 
             _telemetryClient.TrackException(new Exception(exception), props, metrics);
 
@@ -103,7 +92,7 @@ namespace Loggy
             var metrics = new Dictionary<string, double> {{ "Non-fatal Exception", 1 }, { level.ToString(), 1 }};
             var props   = new Dictionary<string, string> {{ nameof(LogLevel), level.ToString() }};
 
-            properties?.ToList().ForEach(p => props.Add(p.Item1, p.Item1));
+            properties?.ToList().ForEach(p => props.Add(p.key, p.value));
             _telemetryClient.TrackException(exception, props, metrics);
 
             Flush();
@@ -116,9 +105,19 @@ namespace Loggy
             Flush();
         }
 
+
+        private readonly TelemetryClient _telemetryClient;
+        private string _sessionKey;
+        private string _userName;
+        private string _osName;
+        private string _version;
+        private string _application;
+        private string _manufacturer;
+        private string _model;
+
         private void SetupTelemetry()
         {
-            _telemetryClient.Context.Properties.Add("Application Version", _version);
+            //_telemetryClient.Context.Properties.Add("Application version", _version);
             _telemetryClient.Context.User.Id                = _userName;
             _telemetryClient.Context.User.UserAgent         = _application;
             _telemetryClient.Context.Component.Version      = _version;
@@ -126,10 +125,8 @@ namespace Loggy
             _telemetryClient.Context.Device.OemName         = _manufacturer;
             _telemetryClient.Context.Device.Model           = _model;
             _telemetryClient.Context.Device.OperatingSystem = _osName;
-        }
 
-        private void GatherDetails()
-        {
+
             _sessionKey  = Guid.NewGuid().ToString();
             _userName    = Environment.UserName;
             _osName      = GetWindowsFriendlyName();
@@ -140,28 +137,29 @@ namespace Loggy
             {
                 foreach (var o in new ManagementClass("Win32_ComputerSystem").GetInstances())
                 {
-                    var management = (ManagementObject) o;
-                    _manufacturer  = management["Manufacturer"]?.ToString();
-                    _model         = management["Model"]?.ToString();
-                    _osName        = management["Caption"]?.ToString();
+                    var management = (ManagementObject)o;
+                    _manufacturer = management["Manufacturer"]?.ToString();
+                    _model = management["Model"]?.ToString();
+                    _osName = management["Caption"]?.ToString();
                     break;
                 }
             }
-            // ReSharper disable once UnusedVariable
             catch (Exception exception)
             {
                 System.Diagnostics.Debug.WriteLine(exception);
             }
-        }
 
-        private static string GetWindowsFriendlyName()
-        {
-            var name = new ManagementObjectSearcher("SELECT Caption FROM Win32_OperatingSystem").Get()
-                .OfType<ManagementClass>()
-                .Select(x => x.GetPropertyValue("Caption"))
-                .FirstOrDefault();
+            string GetWindowsFriendlyName()
+            {
+                var name = new ManagementObjectSearcher("SELECT Caption FROM Win32_OperatingSystem").Get()
+                    .OfType<ManagementClass>()
+                    .Select(x => x.GetPropertyValue("Caption"))
+                    .FirstOrDefault();
 
-            return name?.ToString() ?? Environment.OSVersion.ToString();
+                return name?.ToString() ?? Environment.OSVersion.ToString();
+            }
+
         }
+        
     }
 }
