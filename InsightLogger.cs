@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Management;
 using System.Reflection;
@@ -10,11 +11,7 @@ namespace Loggy
 {
     internal class InsightLogger : ILoggy
     {
-        internal InsightLogger()
-        {
-            _telemetryClient = new TelemetryClient();
-            SetupTelemetry();
-        }
+        
 
         public void SetKey(string instrumentationKey, string userAgent = default (string))
         {
@@ -105,61 +102,60 @@ namespace Loggy
             Flush();
         }
 
-
         private readonly TelemetryClient _telemetryClient;
-        private string _sessionKey;
-        private string _userName;
-        private string _osName;
-        private string _version;
-        private string _application;
-        private string _manufacturer;
-        private string _model;
 
-        private void SetupTelemetry()
+        internal InsightLogger()
         {
-            //_telemetryClient.Context.Properties.Add("Application version", _version);
-            _telemetryClient.Context.User.Id                = _userName;
-            _telemetryClient.Context.User.UserAgent         = _application;
-            _telemetryClient.Context.Component.Version      = _version;
-            _telemetryClient.Context.Session.Id             = _sessionKey;
-            _telemetryClient.Context.Device.OemName         = _manufacturer;
-            _telemetryClient.Context.Device.Model           = _model;
-            _telemetryClient.Context.Device.OperatingSystem = _osName;
-
-
-            _sessionKey  = Guid.NewGuid().ToString();
-            _userName    = Environment.UserName;
-            _osName      = GetWindowsFriendlyName();
-            _version     = $"v.{ Assembly.GetEntryAssembly().GetName().Version}";
-            _application = $"{ Assembly.GetEntryAssembly().GetName().Name} {_version}";
-
             try
             {
+                _telemetryClient = new TelemetryClient();
+
+                var totalRam = "";
+                var manufacturer = "";
+                var model = "";
+
+                var sessionKey = Guid.NewGuid().ToString();
+                var userName = Environment.UserName;
+
+                var osName = ((from ManagementObject os in new ManagementObjectSearcher("SELECT Caption FROM Win32_OperatingSystem")
+                                  .Get()
+                               select os["Caption"].ToString())
+                                  .FirstOrDefault() ?? Environment.OSVersion.ToString()) + (Environment.Is64BitOperatingSystem ? " x64" : " x32");
+
+                string version = $"v.{ Assembly.GetEntryAssembly().GetName().Version}";
+                string application = $"{ Assembly.GetEntryAssembly().GetName().Name} {version}";
+
                 foreach (var o in new ManagementClass("Win32_ComputerSystem").GetInstances())
                 {
                     var management = (ManagementObject)o;
-                    _manufacturer = management["Manufacturer"]?.ToString();
-                    _model = management["Model"]?.ToString();
-                    _osName = management["Caption"]?.ToString();
+                    manufacturer = management["Manufacturer"]?.ToString();
+                    model = management["Model"]?.ToString();
+                    totalRam = Convert.ToString(Math.Round(Convert.ToDouble(management["TotalPhysicalMemory"]) / 1048576 / 1024, 0), CultureInfo.InvariantCulture) + " GB";
                     break;
                 }
+
+                _telemetryClient.Context.User.Id = userName;
+                _telemetryClient.Context.User.UserAgent = application;
+                _telemetryClient.Context.Component.Version = version;
+                _telemetryClient.Context.Session.Id = sessionKey;
+                _telemetryClient.Context.Device.Type = "PC";
+                _telemetryClient.Context.Device.OemName = manufacturer;
+                _telemetryClient.Context.Device.Model = model;
+                _telemetryClient.Context.Device.OperatingSystem = osName;
+
+                _telemetryClient.Context.Properties.Add("Application version", version);
+                _telemetryClient.Context.Properties.Add("Machine Name", Environment.MachineName);
+                _telemetryClient.Context.Properties.Add("User Domain Name", Environment.UserDomainName);
+                _telemetryClient.Context.Properties.Add("OS OSVersion", Environment.OSVersion.VersionString);
+                _telemetryClient.Context.Properties.Add("Total Ram", totalRam);
+                _telemetryClient.Context.Properties.Add("Processor Arc", Environment.Is64BitOperatingSystem ? "x64" : "x32");
+                _telemetryClient.Context.Properties.Add("Processor Type", Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER"));
+                _telemetryClient.Context.Properties.Add("Language", CultureInfo.InstalledUICulture.EnglishName);
             }
-            catch (Exception exception)
+            catch (Exception)
             {
-                System.Diagnostics.Debug.WriteLine(exception);
+                //ignore
             }
-
-            string GetWindowsFriendlyName()
-            {
-                var name = new ManagementObjectSearcher("SELECT Caption FROM Win32_OperatingSystem").Get()
-                    .OfType<ManagementClass>()
-                    .Select(x => x.GetPropertyValue("Caption"))
-                    .FirstOrDefault();
-
-                return name?.ToString() ?? Environment.OSVersion.ToString();
-            }
-
         }
-        
     }
 }

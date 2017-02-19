@@ -6,26 +6,26 @@ namespace Loggy
 {
     public static partial class Loggy
     {
-        private const int defaultTimeout = 30;
+        private const int DefaultTimeout = 30;
 
-        public static void Do<Rt>(Func<Rt> task, Action<Rt> OnSucess = null, Action<string> OnFailure = null, int timeout = defaultTimeout)
+        public static void Do<TRt>(Func<TRt> task, Action<TRt> onSucess = null, Action<string> onFailure = null, int timeout = DefaultTimeout)
         {
             try
             {
                 using (var cancelation = new CancellationTokenSource())
                 {
                     cancelation.CancelAfter(timeout * 1000);
-                    OnSucess?.Invoke(task());
+                    onSucess?.Invoke(task());
                 }
             }
             catch (Exception exception)
             {
                 exception.Log();
-                OnFailure?.Invoke(exception.AsMessage());
+                onFailure?.Invoke(exception.AsMessage());
             }
         }
 
-        public static void Do(Action task, Action OnSucess = null, Action<Operation> OnFailure = null, Action<Operation> OnTimeout = null, int timeout = defaultTimeout)
+        public static void Do(Action task, Action onSucess = null, Action<Operation> onFailure = null, Action<Operation> onTimeout = null, int timeout = DefaultTimeout)
         {
             try
             {
@@ -33,22 +33,22 @@ namespace Loggy
                 {
                     cancelation.CancelAfter(timeout * 1000);
                     task();
-                    OnSucess?.Invoke();
+                    onSucess?.Invoke();
                 }
             }
             catch (TimeoutException timeoutException)
             {
                 timeoutException.Log();
-                OnTimeout?.Invoke(Operation.Failed(timeoutException));
+                onTimeout?.Invoke(Operation.Failed(timeoutException));
             }
             catch (Exception exception)
             {
                 exception.Log();
-                OnFailure?.Invoke(Operation.Failed(exception));
+                onFailure?.Invoke(Operation.Failed(exception));
             }
         }
 
-        public static T Do<T>(Func<T> task, int timeout = defaultTimeout) 
+        public static T Do<T>(Func<T> task, int timeout = DefaultTimeout) 
         {
             try
             {
@@ -113,7 +113,7 @@ namespace Loggy
             }
         }
             
-        public static async void Do<T>(Task<T> task, Action<T> OnSucess, Action<Operation> OnFailure, int timeout = defaultTimeout)
+        public static async void Do<T>(Task<T> task, Action<T> onSucess, Action<Operation> onFailure, int timeout = DefaultTimeout)
         {
             try
             {
@@ -121,37 +121,37 @@ namespace Loggy
                 {
                     cancelation.CancelAfter(timeout * 1000);
                     var result = await task;
-                    OnSucess?.Invoke(result);
+                    onSucess?.Invoke(result);
                 }
             }
             catch (Exception exception)
             {
                 exception.Log();
-                OnFailure?.Invoke(Operation.Failed(exception));
+                onFailure?.Invoke(Operation.Failed(exception));
             }
         }
 
-        public static void LongRunning(Action task, Action<Operation> OnSucess = null, Action<Operation> OnFailure = null)
+        public static void LongRunning(Action task, Action<Operation> onSucess = null, Action<Operation> onFailure = null)
         {
             new Task(() =>
             {
                 try
                 {   
                     task();
-                    OnSucess?.Invoke(Operation.Succes());
+                    onSucess?.Invoke(Operation.Succes());
                 }
                 catch (Exception exception)
                 {
                     exception.Log();
-                    OnFailure?.Invoke(Operation.Failed(exception));
+                    onFailure?.Invoke(Operation.Failed(exception));
                 }
             }, TaskCreationOptions.LongRunning).Start();            
         }
 
-        public static T Do<T>(this T type, Func<T> task, int timeout = defaultTimeout) => Do(task, timeout);
+        public static T Do<T>(this T type, Func<T> task, int timeout = DefaultTimeout) => Do(task, timeout);
 
-        public static void Do<T, Rt>(this T type, Func<Rt> task, Action<Rt> OnSucess = null, Action<string> OnFailure = null, int timeout = defaultTimeout) => Do(task, OnSucess, OnFailure, timeout);
+        public static void Do<T, TRt>(this T type, Func<TRt> task, Action<TRt> onSucess = null, Action<string> onFailure = null, int timeout = DefaultTimeout) => Do(task, onSucess, onFailure, timeout);
 
-        public static void Do<T>(this T type, Func<Operation> task, Action<Operation> OnSucess = null, Action<string> OnFailure = null, int timeout = defaultTimeout) => Do(task, OnSucess, OnFailure, timeout);
+        public static void Do<T>(this T type, Func<Operation> task, Action<Operation> onSucess = null, Action<string> onFailure = null, int timeout = DefaultTimeout) => Do(task, onSucess, onFailure, timeout);
     }
 }

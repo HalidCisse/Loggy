@@ -7,48 +7,49 @@ namespace Loggy
     public static partial class Loggy
     {
 
-        private static ILoggy _logger => _lazyLogger.Value;
-        private static readonly Lazy<ILoggy> _lazyLogger = new Lazy<ILoggy>(() =>
+        private static ILoggy Logger => LazyLogger.Value;
+        private static readonly Lazy<ILoggy> LazyLogger = new Lazy<ILoggy>(() =>
         {
-#if DEBUG
             return new FsLogger();
-#endif
-#pragma warning disable 162
-            return new InsightLogger();
-#pragma warning restore 162
+            //#if DEBUG
+            //            return new FsLogger();
+            //#endif
+            //#pragma warning disable 162
+            //            return new InsightLogger();
+            //#pragma warning restore 162
         });
         
-        public static void SetIdentity(string id, string fullName = default(string), string email = default(string)) => _logger.SetIdentity(id, fullName, email);
-        public static void SetKey(string instrumentationKey, string userAgent) => _logger.SetKey(instrumentationKey, userAgent);
-        public static void Push() => _logger.Flush();
+        public static void SetIdentity(string id, string fullName = default(string), string email = default(string)) => Logger.SetIdentity(id, fullName, email);
+        public static void SetKey(string instrumentationKey, string userAgent) => Logger.SetKey(instrumentationKey, userAgent);
+        public static void Push() => Logger.Flush();
         
 
         private static void Log(string path, Exception exception, LogLevel level, bool save = false)
         {
-            _logger.Track(exception, path, level);
+            Logger.Track(exception, path, level);
             if (save)
-                _logger.Flush();
+                Logger.Flush();
         }
 
         private static void Log(string path, string message, LogLevel level, bool save = false)
         {
-            _logger.Track(message, path, level, default((string key, string value)[]));
+            Logger.Track(message, path, level, default((string key, string value)[]));
             if (save)
-                _logger.Flush();
+                Logger.Flush();
         }
 
         private static void Log(Exception exception, LogLevel level, bool save, params (string key, string value)[] properties)
         {
-            _logger.Track(exception, level, properties);
+            Logger.Track(exception, level, properties);
             if (save)
-                _logger.Flush();
+                Logger.Flush();
         }
 
         private static void Log(string message, LogLevel level, bool save, params (string key, string value)[] properties)
         {
-            _logger.Track(message, LogLevel.Info.ToString(), level, properties);
+            Logger.Track(message, LogLevel.Info.ToString(), level, properties);
             if (save)
-                _logger.Flush();
+                Logger.Flush();
         }
 
 
