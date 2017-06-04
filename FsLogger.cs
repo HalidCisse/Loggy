@@ -24,15 +24,9 @@ namespace Loggy
         public void SetKey(string instrumentationKey, string userAgent = null)
         {}
 
-        public void Track(Exception exception, string path, LogLevel level)
-        {
-            Track(exception, level);
-        }
+        public void Track(Exception exception, string path, LogLevel level) => Track(exception, level);
 
-        public void Track(Exception exception, LogLevel level)
-        {
-            Track(exception, level, default((string key, string value)[]));
-        }
+        public void Track(Exception exception, LogLevel level) => Track(exception, level, default((string key, string value)[]));
 
         public void Track(string exception, string path, LogLevel level, params (string key, string value)[] properties)
         {
@@ -54,6 +48,7 @@ namespace Loggy
         {
             while (exception != null)
             {
+                System.Diagnostics.Debug.WriteLine(exception);
                 Track(exception.ToString(), string.Empty, level, default((string key, string value)[]));
                 exception = exception.InnerException;
             }
@@ -93,7 +88,7 @@ namespace Loggy
                 {
                     Debug.WriteLine(e);
                 }
-            });
+            }).ConfigureAwait(false);
         }
         
         public void Flush()
@@ -138,7 +133,5 @@ namespace Loggy
         {
             SaveLog();
         }
-
-        
     }
 }

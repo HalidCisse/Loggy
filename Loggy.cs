@@ -1,28 +1,27 @@
 ﻿using System;
 using System.Linq;
 
+
 namespace Loggy
 {
- 
-    public static partial class Loggy
+    public static class Loggy
     {
 
         private static ILoggy Logger => LazyLogger.Value;
         private static readonly Lazy<ILoggy> LazyLogger = new Lazy<ILoggy>(() =>
         {
-            return new FsLogger();
-            //#if DEBUG
-            //            return new FsLogger();
-            //#endif
-            //#pragma warning disable 162
-            //            return new InsightLogger();
-            //#pragma warning restore 162
+            //return new FsLogger();
+            #if DEBUG
+                        return new FsLogger();
+#else
+            return new InsightLogger();
+#endif
         });
-        
+
         public static void SetIdentity(string id, string fullName = default(string), string email = default(string)) => Logger.SetIdentity(id, fullName, email);
         public static void SetKey(string instrumentationKey, string userAgent) => Logger.SetKey(instrumentationKey, userAgent);
         public static void Push() => Logger.Flush();
-        
+
 
         private static void Log(string path, Exception exception, LogLevel level, bool save = false)
         {
@@ -54,7 +53,7 @@ namespace Loggy
 
 
         public static void Log(this Exception exception, params (string key, string value)[] properties) => Log(exception, LogLevel.None, false, properties);
-            
+
         internal static void Log<T>(this T type, string message) => Log(typeof(T).FullName, message, LogLevel.Info);
 
         internal static void Log<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message());
@@ -66,7 +65,7 @@ namespace Loggy
 
         internal static void Debug<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message(), LogLevel.Debug);
 
-            
+
         public static void Info<T>(this T type, string message, params (string key, string value)[] properties)
         {
             var props = properties.ToList();
@@ -92,13 +91,14 @@ namespace Loggy
         internal static void Error<T>(this T type, Exception exception) => Log(typeof(T).FullName, exception, LogLevel.Error);
 
 
-        public static void Fatal(this Exception exception) => Log(typeof(Exception).FullName, exception, LogLevel.Fatal, true);
+        public static void Fatal(this Exception exception, params (string key, string value)[] properties) => Log(exception, LogLevel.Fatal, true, properties);
 
         internal static void Fatal<T>(this T type, string message) => Log(typeof(T).FullName, message, LogLevel.Fatal, true);
 
         internal static void Fatal<T>(this T type, Exception exception) => Log(typeof(T).FullName, exception, LogLevel.Fatal, true);
 
         internal static void Fatal<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message(), LogLevel.Fatal, true);
-        
+
     }
+
 }

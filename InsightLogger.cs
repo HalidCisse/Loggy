@@ -11,11 +11,9 @@ namespace Loggy
 {
     internal class InsightLogger : ILoggy
     {
-        
-
         public void SetKey(string instrumentationKey, string userAgent = default (string))
         {
-            _telemetryClient.InstrumentationKey = instrumentationKey;
+            _telemetryClient.InstrumentationKey     = instrumentationKey;
             _telemetryClient.Context.User.UserAgent = userAgent;
         }
 
@@ -63,29 +61,27 @@ namespace Loggy
             Flush();
         }
 
-        public void Track(string exception, string path, LogLevel level, params (string key, string value)[] properties1)
+        public void Track(string message, string path, LogLevel level, params (string key, string value)[] properties1)
         {
-            var metrics = new Dictionary<string, double> { { "Non-fatal Exception", 1 }, { LogLevel.Info.ToString(), 1} };
             var properties = new Dictionary<string, string> { { "path", path }, { nameof(LogLevel), LogLevel.Info.ToString() } };
-            _telemetryClient.TrackException(new Exception(exception), properties, metrics);
-
+            _telemetryClient.TrackTrace(message, properties);
             Flush();
         }
 
-        public void Track(string exception, LogLevel level, params (string key, string value)[] properties)
+        public void Track(string message, LogLevel level, params (string key, string value)[] properties)
         {
-            var metrics = new Dictionary<string, double> { { "Non-fatal Exception", 1 }, { level.ToString(), 1 } };
             var props   = new Dictionary<string, string> { { nameof(LogLevel), level.ToString() } };
 
             properties?.ToList().ForEach(p => props.Add(p.key, p.value));
 
-            _telemetryClient.TrackException(new Exception(exception), props, metrics);
+            _telemetryClient.TrackTrace(message, props);
 
             Flush();
         }
 
         public void Track(Exception exception, LogLevel level, params (string key, string value)[] properties)
         {
+            System.Diagnostics.Debug.WriteLine(exception);
             var metrics = new Dictionary<string, double> {{ "Non-fatal Exception", 1 }, { level.ToString(), 1 }};
             var props   = new Dictionary<string, string> {{ nameof(LogLevel), level.ToString() }};
 
@@ -146,7 +142,7 @@ namespace Loggy
                 _telemetryClient.Context.Properties.Add("Application version", version);
                 _telemetryClient.Context.Properties.Add("Machine Name", Environment.MachineName);
                 _telemetryClient.Context.Properties.Add("User Domain Name", Environment.UserDomainName);
-                _telemetryClient.Context.Properties.Add("OS OSVersion", Environment.OSVersion.VersionString);
+                _telemetryClient.Context.Properties.Add("OS Version", Environment.OSVersion.VersionString);
                 _telemetryClient.Context.Properties.Add("Total Ram", totalRam);
                 _telemetryClient.Context.Properties.Add("Processor Arc", Environment.Is64BitOperatingSystem ? "x64" : "x32");
                 _telemetryClient.Context.Properties.Add("Processor Type", Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER"));

@@ -52,7 +52,7 @@ namespace Loggy
             return new Operation
             {
                 Success = false,
-                Message = string.Format(@"{0}{1}{1}{2}", exception.Message, Environment.NewLine, exception.StackTrace),
+                Message = exception.AsMessage(),
                 Exception = exception
             };
         }
@@ -132,6 +132,7 @@ namespace Loggy
 
         public static string AsMessage(this Exception exception)
         {
+            exception.Fatal();
             exception = exception.MostInner();
 
             if (exception is HttpResponseException)
@@ -139,7 +140,7 @@ namespace Loggy
                 switch (((HttpResponseException)exception).Response.StatusCode)
                 {
                     case HttpStatusCode.GatewayTimeout:
-                        return "The_connection_timed_out";
+                        return "The connection timed out";
                     case HttpStatusCode.InternalServerError:
                         return "Oops__Sorry__Something_went_wrong";
                     case HttpStatusCode.RequestTimeout:
@@ -147,7 +148,7 @@ namespace Loggy
                     case HttpStatusCode.Unauthorized:
                         return "You_must_log_in_to_access_the_requested_resource_";
                     case HttpStatusCode.Forbidden:
-                        return "This_action_requires_additional_privileges";
+                        return "This action requires additional privileges";
                     case HttpStatusCode.NotFound:
                         return "The_requested_resource_is_not_found__please_update_the_program";
                 }
