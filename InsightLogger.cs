@@ -61,10 +61,13 @@ namespace Loggy
             Flush();
         }
 
-        public void Track(string message, string path, LogLevel level, params (string key, string value)[] properties1)
+        public void Track(string message, string path, LogLevel level, params (string key, string value)[] properties)
         {
-            var properties = new Dictionary<string, string> { { "path", path }, { nameof(LogLevel), LogLevel.Info.ToString() } };
-            _telemetryClient.TrackTrace(message, properties);
+            var props = new Dictionary<string, string> { { nameof(message), message }, { "path", path }, { nameof(LogLevel), level.ToString() } };
+
+            properties?.ToList().ForEach(p => props.Add(p.key, p.value));
+               
+            _telemetryClient.TrackTrace(message, props);
             Flush();
         }
 
