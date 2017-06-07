@@ -78,7 +78,7 @@ namespace Loggy
 
         public static void Info<T>(this T type, params string[] properties)
         {
-            var props = properties.Select(p=> (nameof(properties), p)).ToList();
+            var props = properties.Select(p=> (nameof(properties) + properties.ToList().IndexOf(p), p)).ToList();
             props.Add((@"source", typeof(T).FullName));
             Log(typeof(T).FullName, LogLevel.Info, false, props.ToArray());
         }

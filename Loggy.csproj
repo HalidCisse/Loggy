@@ -9,6 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Loggy</RootNamespace>
     <ResolveNuGetPackages>false</ResolveNuGetPackages>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
     <AssemblyName>Loggy</AssemblyName>
     <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>

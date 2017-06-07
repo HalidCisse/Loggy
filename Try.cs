@@ -8,7 +8,7 @@ namespace Loggy
     [DebuggerStepThrough]
     public static class Try
     {
-        private const int DefaultTimeout = 60;
+        private const int DefaultTimeout = 180;
 
         public static async void Do<TRt>(Func<TRt> task, Action<TRt> onSucess, Action<string> onFailure = null, int timeout = DefaultTimeout)
         {
