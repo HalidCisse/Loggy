@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Management;
@@ -84,7 +85,7 @@ namespace Loggy
 
         public void Track(Exception exception, LogLevel level, params (string key, string value)[] properties)
         {
-            System.Diagnostics.Debug.WriteLine(exception);
+            Debug.WriteLine(exception);
             var metrics = new Dictionary<string, double> {{ "Non-fatal Exception", 1 }, { level.ToString(), 1 }};
             var props   = new Dictionary<string, string> {{ nameof(LogLevel), level.ToString() }};
 

@@ -48,7 +48,7 @@ namespace Loggy
         {
             while (exception != null)
             {
-                System.Diagnostics.Debug.WriteLine(exception);
+                Debug.WriteLine(exception);
                 Track(exception.ToString(), string.Empty, level, default((string key, string value)[]));
                 exception = exception.InnerException;
             }
