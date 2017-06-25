@@ -138,7 +138,7 @@ namespace Loggy
                 _telemetryClient.Context.User.UserAgent = application;
                 _telemetryClient.Context.Component.Version = version;
                 _telemetryClient.Context.Session.Id = sessionKey;
-                _telemetryClient.Context.Device.Type = "PC";
+                _telemetryClient.Context.Device.Type = "Desktop";
                 _telemetryClient.Context.Device.OemName = manufacturer;
                 _telemetryClient.Context.Device.Model = model;
                 _telemetryClient.Context.Device.OperatingSystem = osName;

@@ -56,7 +56,7 @@ namespace Loggy
 
         public static void Log(this Exception exception, params (string key, string value)[] properties) => Log(exception, LogLevel.None, false, properties);
 
-        internal static void Log<T>(this T type, string message) => Log(typeof(T).FullName, message, LogLevel.Info);
+        public static void Log<T>(this T type, string message) => Log(typeof(T).FullName, message, LogLevel.Info);
 
         internal static void Log<T>(this T type, Func<string> message) => Log(typeof(T).FullName, message());
 
