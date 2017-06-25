@@ -25,7 +25,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 onFailure?.Invoke(exception.AsMessage());
             }
         }
@@ -44,12 +44,12 @@ namespace Loggy
             }
             catch (TimeoutException timeoutException)
             {
-                timeoutException.Log();
+                timeoutException.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 onTimeout?.Invoke(Operation.Failed(timeoutException));
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 onFailure?.Invoke(Operation.Failed(exception));
             }
         }
@@ -63,7 +63,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((task.GetType().DeclaringMethod?.Name, task.GetType().DeclaringMethod?.Name), (typeof(T).DeclaringMethod?.Name, typeof(T).DeclaringMethod?.Name));
                 throw;
             }
         }
@@ -83,7 +83,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((task.GetType().DeclaringMethod?.Name, task.GetType().DeclaringMethod?.Name), (typeof(T).DeclaringMethod?.Name, typeof(T).DeclaringMethod?.Name));
                 onFailure?.Invoke(Operation.Failed(exception));
             }
         }
@@ -98,7 +98,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 onFailure?.Invoke(Operation.Failed(exception));
             }
         }
@@ -117,7 +117,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
             }
         }
 
@@ -130,7 +130,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 return default(T);
             }
         }
@@ -145,7 +145,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((task.GetType().DeclaringMethod?.Name, task.GetType().DeclaringMethod?.Name), (typeof(T).DeclaringMethod?.Name, typeof(T).DeclaringMethod?.Name));
                 return default(T);
             }
         }
@@ -159,7 +159,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 Debug.WriteLine(exception);
                 return default(T);
             }
@@ -174,7 +174,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 Debug.WriteLine(exception);
                 return default(T);
             }
@@ -188,7 +188,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 onError(exception);
             }
         }
@@ -208,7 +208,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 onError(exception);
             }
         }
@@ -227,7 +227,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 return Operation.Failed(exception);
             }
         }
@@ -247,7 +247,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 return Operation.Failed(exception);
             }
         }
@@ -267,7 +267,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 return Operation<T>.Failed(exception);
             }
         }
@@ -287,7 +287,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 onError(exception);
                 return default(T);
             }
@@ -307,7 +307,7 @@ namespace Loggy
             }
             catch (Exception exception)
             {
-                exception.Log();
+                exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 return default(T);
             }
         }
