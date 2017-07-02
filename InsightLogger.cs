@@ -18,11 +18,13 @@ namespace Loggy
             _telemetryClient.Context.User.UserAgent = userAgent;
         }
 
-        public void SetIdentity(string id, string fullName = default(string), string email = default(string))
-        {   
-            _telemetryClient.Context.User.AccountId           = email;
+        public void SetIdentity(string id, params (string name, string value)[] proprietes)
+        {
+            _telemetryClient.Context.User.AccountId = id;
             _telemetryClient.Context.User.AuthenticatedUserId = id;
-            _telemetryClient.Context.Properties["Full Name"]  = fullName;
+
+            foreach (var propriete in proprietes)
+                _telemetryClient.Context.Properties[propriete.name] = propriete.value;
         }
 
         public void TrackEvent(string eventName, params (string propertyName, string value)[] properties)
@@ -115,15 +117,15 @@ namespace Loggy
                 var model = "";
 
                 var sessionKey = Guid.NewGuid().ToString();
-                var userName = Environment.UserName;
+                var userName   = Environment.UserName;
 
                 var osName = ((from ManagementObject os in new ManagementObjectSearcher("SELECT Caption FROM Win32_OperatingSystem")
                                   .Get()
                                select os["Caption"].ToString())
                                   .FirstOrDefault() ?? Environment.OSVersion.ToString()) + (Environment.Is64BitOperatingSystem ? " x64" : " x32");
 
-                string version = $"v.{ Assembly.GetEntryAssembly().GetName().Version}";
-                string application = $"{ Assembly.GetEntryAssembly().GetName().Name} {version}";
+                var version = $"v.{ Assembly.GetEntryAssembly().GetName().Version}";
+                var application = $"{ Assembly.GetEntryAssembly().GetName().Name} {version}";
 
                 foreach (var o in new ManagementClass("Win32_ComputerSystem").GetInstances())
                 {
@@ -150,7 +152,7 @@ namespace Loggy
                 _telemetryClient.Context.Properties.Add("Total Ram", totalRam);
                 _telemetryClient.Context.Properties.Add("Processor Arc", Environment.Is64BitOperatingSystem ? "x64" : "x32");
                 _telemetryClient.Context.Properties.Add("Processor Type", Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER"));
-                _telemetryClient.Context.Properties.Add("Language", CultureInfo.InstalledUICulture.EnglishName);
+                _telemetryClient.Context.Properties.Add("Language", CultureInfo.CurrentCulture.EnglishName);
             }
             catch (Exception)
             {

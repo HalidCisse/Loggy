@@ -17,7 +17,7 @@ namespace Loggy
 #endif
         });
 
-        public static void SetIdentity(string id, string fullName = default(string), string email = default(string)) => Logger.SetIdentity(id, fullName, email);
+        public static void SetIdentity(string id, params (string, string)[] proprietes) => Logger.SetIdentity(id, proprietes);
         public static void SetKey(string instrumentationKey, string userAgent) => Logger.SetKey(instrumentationKey, userAgent);
         public static void Push() => Logger.Flush();
 

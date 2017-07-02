@@ -15,11 +15,12 @@ namespace Loggy
         private readonly object _loggerLock        = new object();
         private readonly StringBuilder _sbMessages = new StringBuilder(4096);
         private int _lastSaveIndex;
-        
-        protected void OnMessageAdded(string message) => MessageAdded?.Invoke(message);
 
-        public void SetIdentity(string id, string fullName = null, string email = null)
-        {}
+        private void OnMessageAdded(string message) => MessageAdded?.Invoke(message);
+
+        public void SetIdentity(string id, params (string name, string value)[] proprietes)
+        {
+        }
 
         public void SetKey(string instrumentationKey, string userAgent = null)
         {}
