@@ -142,15 +142,15 @@ namespace Loggy
                     case HttpStatusCode.GatewayTimeout:
                         return "The connection timed out";
                     case HttpStatusCode.InternalServerError:
-                        return "Oops__Sorry__Something_went_wrong";
+                        return "Oops Sorry Something went wrong";
                     case HttpStatusCode.RequestTimeout:
                         return "The_connection_timed_out";
                     case HttpStatusCode.Unauthorized:
-                        return "You_must_log_in_to_access_the_requested_resource_";
+                        return "You must log in to access the requested resource";
                     case HttpStatusCode.Forbidden:
                         return "This action requires additional privileges";
                     case HttpStatusCode.NotFound:
-                        return "The_requested_resource_is_not_found__please_update_the_program";
+                        return "The requested resource is not found";
                 }
                 return ((HttpResponseException) exception).Response.ReasonPhrase;
             }
@@ -163,15 +163,15 @@ namespace Loggy
                     case HttpStatusCode.GatewayTimeout:
                         return "The_connection_timed_out";
                     case HttpStatusCode.InternalServerError:
-                        return "Oops__Sorry__Something_went_wrong";
+                        return "Oops Sorry Something went wrong";
                     case HttpStatusCode.RequestTimeout:
                         return "The_connection_timed_out";
                     case HttpStatusCode.Unauthorized:
-                        return "You_must_log_in_to_access_the_requested_resource";
+                        return "You must log in to access the requested resource";
                     case HttpStatusCode.Forbidden:
-                        return "You_are_not_authorized_to_access_this_page_";
+                        return "This action requires additional privileges";
                     case HttpStatusCode.NotFound:
-                        return "The_requested_resource_is_not_found__please_update_the_program";
+                        return "The requested resource is not found";
                 }
                 return ((UxException)exception).Message;
             }
