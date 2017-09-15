@@ -60,10 +60,7 @@ namespace Loggy
         public static Operation Canceled(string message) => new Operation { Success = false, Message = message, Exception = new OperationCanceledException(message)};
         public static Operation Canceled() => new Operation { Success = false, Message = "Operation_Operation_Canceled", Exception = new OperationCanceledException("Operation_Canceled") };
             
-        public static void AccesDenied(string message = default (string))
-        {
-            throw new UxException(HttpStatusCode.Forbidden, "This_action_requires_additional_privileges", "Operation_Forbidden");
-        }
+        public static void AccesDenied(string message = default (string)) => throw new UxException(HttpStatusCode.Forbidden, string.IsNullOrEmpty(message) ? "This action requires additional privileges" : message, "Operation Forbidden");
 
         public static Operation Denied(string message = default(string))
         {
@@ -71,7 +68,7 @@ namespace Loggy
             {
                 Success = false,
                 Message = message,
-                Exception = new UxException(HttpStatusCode.Forbidden, "This_action_requires_additional_privileges", "Operation_Forbidden")
+                Exception = new UxException(HttpStatusCode.Forbidden, "This action requires additional privileges", "Operation Forbidden")
             };
         }
 
