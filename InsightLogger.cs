@@ -117,12 +117,12 @@ namespace Loggy
                 var model = "";
 
                 var sessionKey = Guid.NewGuid().ToString();
-                var userName   = Environment.UserName;
+                var userName = Environment.UserName;
 
                 var osName = ((from ManagementObject os in new ManagementObjectSearcher("SELECT Caption FROM Win32_OperatingSystem")
-                                  .Get()
-                               select os["Caption"].ToString())
-                                  .FirstOrDefault() ?? Environment.OSVersion.ToString()) + (Environment.Is64BitOperatingSystem ? " x64" : " x32");
+                                      .Get()
+                                  select os["Caption"].ToString())
+                              .FirstOrDefault() ?? Environment.OSVersion.ToString()) + (Environment.Is64BitOperatingSystem ? " x64" : " x32");
 
                 var version = $"v.{ Assembly.GetEntryAssembly().GetName().Version}";
                 var application = $"{ Assembly.GetEntryAssembly().GetName().Name} {version}";
@@ -136,11 +136,28 @@ namespace Loggy
                     break;
                 }
 
+                string GetProcessorInformation()
+                {
+                    var mc = new ManagementClass(@"win32_processor");
+                    var moc = mc.GetInstances();
+                    var info = string.Empty;
+                    foreach (var o in moc)
+                    {
+                        var mo = (ManagementObject)o;
+                        var name = (string)mo[@"Name"];
+                        name = name.Replace(@"(TM)", @"™").Replace(@"(tm)", @"™").Replace(@"(R)", @"®")
+                            .Replace(@"(r)", @"®").Replace(@"(C)", @"©").Replace(@"(c)", @"©").Replace(@"    ", @" ").Replace(@"  ", @" ");
+
+                        info = $@"{name}, {(string)mo[@"Caption"]}, {(string)mo[@"SocketDesignation"]}";
+                    }
+                    return info;
+                }
+
                 _telemetryClient.Context.User.Id = userName;
                 _telemetryClient.Context.User.UserAgent = application;
                 _telemetryClient.Context.Component.Version = version;
                 _telemetryClient.Context.Session.Id = sessionKey;
-                _telemetryClient.Context.Device.Type = "Desktop";
+                _telemetryClient.Context.Device.Type = "PC";
                 _telemetryClient.Context.Device.OemName = manufacturer;
                 _telemetryClient.Context.Device.Model = model;
                 _telemetryClient.Context.Device.OperatingSystem = osName;
@@ -152,6 +169,7 @@ namespace Loggy
                 _telemetryClient.Context.Properties.Add("Total Ram", totalRam);
                 _telemetryClient.Context.Properties.Add("Processor Arc", Environment.Is64BitOperatingSystem ? "x64" : "x32");
                 _telemetryClient.Context.Properties.Add("Processor Type", Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER"));
+                _telemetryClient.Context.Properties.Add("Processor", GetProcessorInformation());
                 _telemetryClient.Context.Properties.Add("Language", CultureInfo.CurrentCulture.EnglishName);
             }
             catch (Exception)
