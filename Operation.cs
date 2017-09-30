@@ -82,10 +82,7 @@ namespace Loggy
             return x?.Success == y?.Success;
         }
 
-        public static bool operator !=(Operation x, Operation y)
-        {
-            return x?.Success != y?.Success;
-        }
+        public static bool operator !=(Operation x, Operation y) => x?.Success != y?.Success;
 
         protected bool Equals(Operation other)
         {
