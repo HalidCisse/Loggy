@@ -12,7 +12,7 @@ namespace Loggy
 {
     internal class InsightLogger : ILoggy
     {
-        public void SetKey(string instrumentationKey, string userAgent = default (string))
+        public void SetKey(string instrumentationKey, string userAgent = default)
         {
             _telemetryClient.InstrumentationKey     = instrumentationKey;
             _telemetryClient.Context.User.UserAgent = userAgent;

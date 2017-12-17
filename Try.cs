@@ -131,7 +131,7 @@ namespace Loggy
             catch (Exception exception)
             {
                 exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
-                return default(T);
+                return default;
             }
         }
 
@@ -146,7 +146,7 @@ namespace Loggy
             catch (Exception exception)
             {
                 exception.Log((task.GetType().DeclaringMethod?.Name, task.GetType().DeclaringMethod?.Name), (typeof(T).DeclaringMethod?.Name, typeof(T).DeclaringMethod?.Name));
-                return default(T);
+                return default;
             }
         }
 
@@ -161,7 +161,7 @@ namespace Loggy
             {
                 exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 Debug.WriteLine(exception);
-                return default(T);
+                return default;
             }
         }
 
@@ -176,7 +176,7 @@ namespace Loggy
             {
                 exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 Debug.WriteLine(exception);
-                return default(T);
+                return default;
             }
         }
 
@@ -289,7 +289,7 @@ namespace Loggy
             {
                 exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
                 onError(exception);
-                return default(T);
+                return default;
             }
         }
 
@@ -308,7 +308,7 @@ namespace Loggy
             catch (Exception exception)
             {
                 exception.Log((nameof(task.Method), task.Method.Name), (nameof(task.Target), task.Target.ToString()));
-                return default(T);
+                return default;
             }
         }
 
@@ -334,7 +334,7 @@ namespace Loggy
             catch (Exception exception)
             {
                 Debug.WriteLine(exception);
-                return default(T);
+                return default;
             }
         }
 

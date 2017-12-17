@@ -33,7 +33,7 @@ namespace Loggy
         private static void Log(string path, string message, LogLevel level, bool save = false)
         {
             System.Diagnostics.Debug.WriteLine(message);
-            Logger.Track(message, path, level, default((string key, string value)[]));
+            Logger.Track(message, path, level, default);
             if (save)
                 Logger.Flush();
         }

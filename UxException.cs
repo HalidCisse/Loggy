@@ -30,7 +30,7 @@ namespace Loggy
             Message = message;
         }
 
-        public UxException(HttpStatusCode statusCode, string message = default(string), string reasonPhrase = default(string)) : base(reasonPhrase)
+        public UxException(HttpStatusCode statusCode, string message = default, string reasonPhrase = default) : base(reasonPhrase)
         {
             if (!string.IsNullOrEmpty(message))
                 Message = message;

@@ -60,9 +60,9 @@ namespace Loggy
         public static Operation Canceled(string message) => new Operation { Success = false, Message = message, Exception = new OperationCanceledException(message)};
         public static Operation Canceled() => new Operation { Success = false, Message = "Operation_Operation_Canceled", Exception = new OperationCanceledException("Operation_Canceled") };
             
-        public static void AccesDenied(string message = default (string)) => throw new UxException(HttpStatusCode.Forbidden, string.IsNullOrEmpty(message) ? "This action requires additional privileges" : message, "Operation Forbidden");
+        public static void AccesDenied(string message = default) => throw new UxException(HttpStatusCode.Forbidden, string.IsNullOrEmpty(message) ? "This action requires additional privileges" : message, "Operation Forbidden");
 
-        public static Operation Denied(string message = default(string))
+        public static Operation Denied(string message = default)
         {
             return new Operation
             {

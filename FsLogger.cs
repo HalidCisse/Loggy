@@ -27,7 +27,7 @@ namespace Loggy
 
         public void Track(Exception exception, string path, LogLevel level) => Track(exception, level);
 
-        public void Track(Exception exception, LogLevel level) => Track(exception, level, default((string key, string value)[]));
+        public void Track(Exception exception, LogLevel level) => Track(exception, level, default);
 
         public void Track(string exception, string path, LogLevel level, params (string key, string value)[] properties)
         {
@@ -50,7 +50,7 @@ namespace Loggy
             while (exception != null)
             {
                 Debug.WriteLine(exception);
-                Track(exception.ToString(), string.Empty, level, default((string key, string value)[]));
+                Track(exception.ToString(), string.Empty, level, default);
                 exception = exception.InnerException;
             }
         }
