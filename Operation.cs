@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Web.Http;
@@ -155,11 +155,11 @@ namespace Loggy
                     case HttpStatusCode.BadRequest:
                         return ((UxException)exception).Message;
                     case HttpStatusCode.GatewayTimeout:
-                        return "The_connection_timed_out";
+                        return "The connection timed out";
                     case HttpStatusCode.InternalServerError:
                         return "Oops Sorry Something went wrong";
                     case HttpStatusCode.RequestTimeout:
-                        return "The_connection_timed_out";
+                        return "The connection timed out";
                     case HttpStatusCode.Unauthorized:
                         return "You must log in to access the requested resource";
                     case HttpStatusCode.Forbidden:
